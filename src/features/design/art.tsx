@@ -1,15 +1,18 @@
 import { Image } from 'expo-image';
 
+const mascot = require('../../../assets/figma/goododo-mascot.png');
+
 const assets = {
-  'welcome': { source: require('../../../assets/figma/welcome.png'), size: 200 },
-  'profile': { source: require('../../../assets/figma/profile.png'), size: 150 },
+  'goododo-symbol': { source: require('../../../assets/figma/goododo-symbol.svg'), size: 158.5, height: 155.902 },
+  'goododo-wordmark': { source: require('../../../assets/figma/goododo-wordmark.svg'), size: 234.576, height: 60.3392 },
+  'profile': { source: mascot, size: 150 },
   'back': { source: require('../../../assets/figma/back.svg'), size: 24 },
   'back-light': { source: require('../../../assets/figma/back-light.svg'), size: 24 },
   'check': { source: require('../../../assets/figma/check.svg'), size: 16 },
   'check-line': { source: require('../../../assets/figma/check-line.svg'), size: 20 },
   'check-big': { source: require('../../../assets/figma/check-big.svg'), size: 44 },
   'lock': { source: require('../../../assets/figma/lock.svg'), size: 24 },
-  'avatar': { source: require('../../../assets/figma/avatar.svg'), size: 44 },
+  'avatar': { source: mascot, size: 44 },
   'home': { source: require('../../../assets/figma/home.svg'), size: 22 },
   'journal': { source: require('../../../assets/figma/journal.svg'), size: 22 },
   'planning': { source: require('../../../assets/figma/planning.svg'), size: 22 },
@@ -32,11 +35,14 @@ const assets = {
 
 export type ArtName = keyof typeof assets;
 
-export function Art({ name, tintColor }: {
+export function Art({ name, tintColor, label }: {
   name: ArtName;
   tintColor?: string;
+  label?: string;
 }) {
-  const { source, size } = assets[name];
+  const asset = assets[name];
+  const { source, size } = asset;
   return <Image source={source} contentFit="contain" tintColor={tintColor}
-    accessible={false} importantForAccessibility="no" style={{ width: size, height: size }} />;
+    accessibilityLabel={label} accessible={Boolean(label)} importantForAccessibility={label ? 'yes' : 'no'}
+    style={{ width: size, height: 'height' in asset ? asset.height : size }} />;
 }

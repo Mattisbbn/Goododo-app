@@ -11,6 +11,7 @@ export default function KeepProfile() {
   return <Screen onBack={() => router.back()} footer={<>
     <GoogleAction />
     <Action label="Continuer avec mon e-mail" onPress={() => router.push({ pathname: '/auth', params: { screen: 'signup' } })} />
+    <Action label="J’ai déjà un compte" variant="text" onPress={() => router.push('/auth')} />
     <Action label="Continuer sans compte" variant="text" onPress={() => router.push('/onboarding/privacy')} />
   </>}>
     <Heading kicker="TON COMPTE" title="On garde ton profil au chaud ?"

@@ -35,8 +35,8 @@ export default function SleeperProfile() {
 }
 
 const styles = StyleSheet.create({
-  reveal: { alignItems: 'center' },
-  profileCard: { alignSelf: 'stretch', marginTop: -24, minHeight: 128, padding: spacing.lg, gap: spacing.sm,
+  reveal: { alignItems: 'center', gap: spacing.lg },
+  profileCard: { alignSelf: 'stretch', minHeight: 128, padding: spacing.lg, gap: spacing.sm,
     borderRadius: radius.lg, borderWidth: 1.5, transform: [{ rotate: '2deg' }] },
   benefit: { alignItems: 'flex-start' },
 });

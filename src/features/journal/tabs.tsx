@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Pressable } from '@/features/design/pressable';
 
 import { Art, type ArtName } from '@/features/design/art';
+import { useComingSoon } from '@/features/design/coming-soon';
 import { Copy } from '@/features/design/components';
 import { radius, spacing, useDesign } from '@/features/design/theme';
 
@@ -15,14 +16,15 @@ const tabs = [
 
 export function GoododoTabs({ current }: { current: 'Accueil' | 'Journal' | 'Moi' }) {
   const { colors } = useDesign();
+  const showComingSoon = useComingSoon();
   return <View style={[styles.tabs, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     {tabs.map(tab => {
       const active = tab.label === current;
       const path = 'path' in tab ? tab.path : undefined;
       const icon = active && 'selectedIcon' in tab ? tab.selectedIcon : tab.icon;
       return <Pressable key={tab.label} accessibilityRole="tab"
-        accessibilityState={{ selected: active, disabled: !path }}
-        disabled={!path} onPress={path && !active ? () => router.navigate(path) : undefined} style={styles.tab}>
+        accessibilityState={{ selected: active }}
+        onPress={active ? undefined : path ? () => router.navigate(path) : showComingSoon} style={styles.tab}>
         <View style={[styles.icon, active && { backgroundColor: colors.lime }]}><Art name={icon} /></View>
         <Copy tone={active ? 'text' : 'subtle'} variant={active ? 'eyebrow' : 'caption'}>{tab.label}</Copy>
       </Pressable>;

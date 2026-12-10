@@ -1,8 +1,9 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "Goododo",
     "slug": "mobile",
     "version": "1.0.0",
+    "icon": "./assets/goododo-icon.png",
     "orientation": "portrait",
     "scheme": "goododo",
     "userInterfaceStyle": "automatic",
@@ -13,6 +14,10 @@
       }
     },
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/goododo-icon-foreground.png",
+        "backgroundColor": "#07083A"
+      },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.mobile"
     },
@@ -26,7 +31,14 @@
       "./plugins/with-android-architecture",
       "expo-image",
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#07083A",
+          "image": "./assets/goododo-icon.png"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

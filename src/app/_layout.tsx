@@ -8,6 +8,7 @@ import { Stack } from 'expo-router/stack';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Action, Copy, Screen, layout } from '@/features/design/components';
+import { ComingSoonProvider } from '@/features/design/coming-soon';
 import { useDesign } from '@/features/design/theme';
 import { OnboardingProvider, useOnboarding } from '@/features/onboarding/onboarding-context';
 
@@ -19,7 +20,9 @@ const fonts = {
 };
 
 export default function RootLayout() {
-  return <OnboardingProvider><RootStack /></OnboardingProvider>;
+  return <OnboardingProvider>
+    <ComingSoonProvider><RootStack /></ComingSoonProvider>
+  </OnboardingProvider>;
 }
 
 function RootStack() {

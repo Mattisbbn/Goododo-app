@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { useComingSoon } from '@/features/design/coming-soon';
 import { Action, Copy, Heading, Panel, Screen, Toggle, layout } from '@/features/design/components';
 import { Pressable } from '@/features/design/pressable';
 
@@ -16,6 +17,7 @@ const choices: { id: keyof Consent; title: string; description: string }[] = [
 ];
 
 export function PrivacyScreen() {
+  const showComingSoon = useComingSoon();
   const { busy, consent, complete, completed } = useOnboarding();
   const [draft, setDraft] = useState(consent);
   const [error, setError] = useState(false);
@@ -32,7 +34,7 @@ export function PrivacyScreen() {
 
   return <Screen onBack={() => router.back()} footer={<>
     <Action label="Valider mes choix" disabled={busy} onPress={() => void submit()} />
-    <Action label="Lire la politique de confidentialité" variant="text" />
+    <Action label="Lire la politique de confidentialité" variant="text" onPress={showComingSoon} />
   </>}>
     <Heading kicker="TES DONNÉES" title="Tu choisis ce que tu partages."
       description="Tu peux changer tes choix plus tard dans Moi › Mes données." />
