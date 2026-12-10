@@ -3,22 +3,25 @@ import { View } from 'react-native';
 
 import { Art } from '@/features/design/art';
 import { Action, Copy, Heading, Screen, layout } from '@/features/design/components';
-import { GoogleAction } from '@/features/design/google-action';
 import { useDesign } from '@/features/design/theme';
+import { useAuth } from '@/lib/auth';
 
 export default function KeepProfile() {
   const { colors } = useDesign();
+  const { supported, user } = useAuth();
   return <Screen onBack={() => router.back()} footer={<>
-    <GoogleAction />
-    <Action label="Continuer avec mon e-mail" onPress={() => router.push({ pathname: '/auth', params: { screen: 'signup' } })} />
-    <Action label="J’ai déjà un compte" variant="text" onPress={() => router.push('/auth')} />
-    <Action label="Continuer sans compte" variant="text" onPress={() => router.push('/onboarding/privacy')} />
+    {supported && !user && <>
+      <Action label="Créer un compte" onPress={() => router.push({ pathname: '/auth', params: { screen: 'signup', from: 'onboarding' } })} />
+      <Action label="J’ai déjà un compte" variant="text" onPress={() => router.push({ pathname: '/auth', params: { from: 'onboarding' } })} />
+    </>}
+    <Action label={user ? 'Continuer' : 'Continuer sans compte'} variant={supported && !user ? 'text' : 'primary'}
+      onPress={() => router.push('/onboarding/privacy')} />
   </>}>
-    <Heading kicker="TON COMPTE" title="On garde ton profil au chaud ?"
-      description="Crée ton compte pour retrouver tes nuits, même si tu changes de téléphone." />
+    <Heading kicker="TON COMPTE" title={user ? 'Ton compte est prêt.' : 'Un compte pour Goododo ?'}
+      description={user ? user.email : 'Tu peux utiliser Goododo avec un compte ou continuer en invité.'} />
     <View style={layout.row}>
       <Art name="lock" tintColor={colors.text} />
-      <Copy variant="caption" tone="muted" style={layout.grow}>Tes nuits restent à toi. On ne les vend à personne.</Copy>
+      <Copy variant="caption" tone="muted" style={layout.grow}>Tes notes et tes enregistrements restent sur cet appareil.</Copy>
     </View>
   </Screen>;
 }

@@ -10,9 +10,11 @@ import { GoododoTabs } from '@/features/journal/tabs';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
 import { questions } from '@/features/onboarding/onboarding-data';
 import { getSleeperProfile } from '@/features/onboarding/sleeper-profile';
+import { useAuth } from '@/lib/auth';
 
 export default function ProfileRoute() {
   const { data, reset, busy } = useOnboarding();
+  const { user, supported } = useAuth();
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState(false);
   const sleeper = getSleeperProfile(data);
@@ -41,7 +43,8 @@ export default function ProfileRoute() {
       })}
     </Panel>
     <Action label="Mes données" variant="secondary" onPress={() => router.push('/data-settings')} />
-    <Action label="Connexion" variant="secondary" onPress={() => router.push('/auth')} />
+    {supported && <Action label={user ? 'Mon compte' : 'Connexion ou création de compte'}
+      variant="secondary" onPress={() => router.push('/auth')} />}
     <Action label="Réinitialiser mon profil" variant="text" disabled={busy} onPress={() => {
       setError(false);
       setConfirm(true);

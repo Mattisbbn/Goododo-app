@@ -1,111 +1,169 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { Pressable } from '@/features/design/pressable';
 
-import { Art } from '@/features/design/art';
-import { useComingSoon } from '@/features/design/coming-soon';
-import { Action, Copy, Heading, Screen, layout } from '@/features/design/components';
+import { Action, Copy, Heading, Screen } from '@/features/design/components';
 import { GoogleAction } from '@/features/design/google-action';
 import { radius, spacing, type, useDesign } from '@/features/design/theme';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
+import { useAuth } from '@/lib/auth';
 
-type AuthStage = 'login' | 'signup' | 'forgot' | 'verify' | 'sent' | 'reset';
-
-function open(stage: AuthStage) {
-  router.push({ pathname: '/auth', params: { screen: stage } });
-}
-
-function Field({ label, email, password, placeholder }: {
+function Field({ label, code = false, value, onChange, onSubmit, disabled }: {
   label: string;
-  email?: boolean;
-  password?: boolean;
-  placeholder?: string;
+  code?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  disabled: boolean;
 }) {
   const { colors } = useDesign();
-  const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
+
   return <View style={styles.field}>
     <Copy variant="caption">{label}</Copy>
-    <View style={[layout.row, styles.input, {
-      backgroundColor: colors.surface, borderColor: focused ? colors.violet : colors.line,
-    }]}>
-      <TextInput accessibilityLabel={label} autoCapitalize={email || password ? 'none' : 'sentences'}
-        autoComplete={email ? 'email' : password ? 'off' : undefined}
-        keyboardType={email ? 'email-address' : 'default'} secureTextEntry={password && !visible}
-        placeholder={placeholder} placeholderTextColor={colors.subtle} autoCorrect={!email && !password}
-        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        style={[type.body, styles.textInput, { color: colors.text }]} />
-      {password && <Pressable accessibilityRole="button"
-        accessibilityLabel={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-        onPress={() => setVisible(value => !value)} style={styles.eye}>
-        <Art name="eye" tintColor={colors.muted} />
-      </Pressable>}
-    </View>
+    <TextInput accessibilityLabel={label} autoCapitalize="none" autoCorrect={false}
+      autoComplete={code ? 'one-time-code' : 'email'} keyboardType={code ? 'number-pad' : 'email-address'}
+      maxLength={code ? 8 : 255} returnKeyType="go" value={value}
+      onChangeText={onChange} onSubmitEditing={onSubmit} editable={!disabled}
+      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+      style={[type.body, styles.input, {
+        color: colors.text, backgroundColor: colors.surface, borderColor: focused ? colors.violet : colors.line,
+      }]} />
   </View>;
 }
 
 export default function AuthRoute() {
-  const showComingSoon = useComingSoon();
-  const { screen } = useLocalSearchParams<{ screen?: AuthStage }>();
+  const { screen, from } = useLocalSearchParams<{ screen?: 'signup'; from?: 'onboarding' }>();
+  const navigation = useNavigation();
   const { completed } = useOnboarding();
-  const back = () => router.canGoBack() ? router.back() : router.replace(completed ? '/profile' : '/');
+  const auth = useAuth();
+  const [email, setEmail] = useState('');
+  const [attempt, setAttempt] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const busy = auth.busy || auth.restoring;
+  const normalizedEmail = email.trim();
 
-  if (screen === 'signup') return <Screen onBack={back} footer={<>
-    <Action label="CGU et politique de confidentialité" variant="text" onPress={showComingSoon} />
-    <Action label="Créer mon compte" onPress={showComingSoon} />
+  function editEmail() {
+    setAttempt(null);
+    setCode('');
+    setError(null);
+    setStatus(null);
+  }
+
+  function back() {
+    if (auth.busy) return;
+    if (attempt) {
+      editEmail();
+    } else if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace(completed ? '/profile' : '/');
+    }
+  }
+
+  function continueAfterLogin() {
+    if (!navigation.isFocused()) return;
+    if (completed) {
+      router.dismissTo('/profile');
+    } else {
+      router.replace(from === 'onboarding' ? '/onboarding/privacy' : '/onboarding/profile');
+    }
+  }
+
+  async function submit(action: () => Promise<void>) {
+    if (busy) return;
+    setError(null);
+    setStatus(null);
+    try {
+      await action();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'La demande a échoué. Réessaie dans un instant.');
+    }
+  }
+
+  function sendCode() {
+    if (!normalizedEmail) return;
+    void submit(async () => {
+      const next = await auth.sendEmailCode(normalizedEmail);
+      if (!next) return;
+      if (attempt) setStatus('Un nouveau code a été envoyé.');
+      setAttempt(next);
+      setCode('');
+    });
+  }
+
+  function verifyCode() {
+    if (!attempt || !/^\d{8}$/.test(code)) return;
+    void submit(async () => {
+      if (!await auth.verifyEmailCode(attempt, code)) return;
+      editEmail();
+      continueAfterLogin();
+    });
+  }
+
+  function google() {
+    void submit(async () => {
+      if (!await auth.google()) return;
+      if (auth.user) setStatus('Ton compte Google est associé.');
+      else continueAfterLogin();
+    });
+  }
+
+  const feedback = <>
+    {auth.restoring && <Copy variant="caption" accessibilityLiveRegion="polite">Restauration de ta session…</Copy>}
+    {auth.busy && <Copy variant="caption" accessibilityLiveRegion="polite">Demande en cours…</Copy>}
+    {auth.restoreError && <>
+      <Copy tone="danger" accessibilityRole="alert">{auth.restoreError}</Copy>
+      <Action label="Réessayer de restaurer la session" variant="text" disabled={busy} onPress={auth.retryRestore} />
+    </>}
+    {error && <Copy tone="danger" accessibilityRole="alert">{error}</Copy>}
+    {status && <Copy accessibilityLiveRegion="polite">{status}</Copy>}
+  </>;
+
+  if (!auth.supported) return <Screen onBack={back}>
+    <Heading title="Ton compte Goododo" description="Ouvre l’application sur Android ou iPhone pour te connecter." />
+  </Screen>;
+
+  if (auth.user) return <Screen onBack={back} scrollFooter footer={<>
+    {!completed && <Action label="Continuer" disabled={busy} onPress={continueAfterLogin} />}
+    <Action label="Me déconnecter" variant="text" disabled={busy}
+      onPress={() => void submit(async () => { await auth.logout(); })} />
   </>}>
-    <Heading kicker="TON COMPTE" title="Dernière ligne droite." />
-    <Field label="Ton prénom" placeholder="Cathy" />
-    <Field label="Ton nom" placeholder="Durand" />
-    <Field label="Ton pseudo (facultatif)" placeholder="Cathy la nuit" />
-    <Field label="Ton e-mail" email placeholder="cathy@exemple.fr" />
-    <Field label="Ton mot de passe" password placeholder="••••••••" />
+    <Heading title="Mon compte" description={auth.user.email} />
+    <GoogleAction label="Associer mon compte Google" disabled={busy} onPress={google} />
+    {feedback}
   </Screen>;
 
-  if (screen === 'forgot') return <Screen onBack={back} footer={
-    <Action label="M’envoyer le lien" onPress={showComingSoon} />
-  }>
-    <Heading kicker="MOT DE PASSE OUBLIÉ" title="Ça arrive à tout le monde."
-      description="Surtout après une garde. Saisis ton adresse e-mail." />
-    <Field label="Ton e-mail" email placeholder="cathy@exemple.fr" />
-  </Screen>;
-
-  if (screen === 'reset') return <Screen onBack={back} footer={
-    <Action label="Enregistrer et me connecter" onPress={showComingSoon} />
-  }>
-    <Heading kicker="NOUVEAU MOT DE PASSE" title="On repart à zéro."
-      description="Choisis un nouveau mot de passe." />
-    <Field label="Ton nouveau mot de passe" password placeholder="••••••••" />
-  </Screen>;
-
-  if (screen === 'verify' || screen === 'sent') return <Screen onBack={back}
-    contentStyle={[layout.center, styles.centered]} footer={<>
-      <Action label="Ouvrir mes mails" onPress={showComingSoon} />
-      <Action label="Rien reçu ? Renvoyer le lien" variant="text" onPress={showComingSoon} />
-    </>}>
-    <Art name="goododo-symbol" label="Goododo" />
-    <Heading centered kicker="APERÇU" title={screen === 'verify' ? 'Vérifie ton e-mail.' : 'Lien de réinitialisation'}
-      description="L’envoi d’e-mails est indisponible dans cette version locale." />
-  </Screen>;
-
-  return <Screen onBack={back} footer={<>
-    <Action label="Me connecter" onPress={showComingSoon} />
-    <Action label="Mot de passe oublié ?" variant="text" onPress={() => open('forgot')} />
+  if (attempt) return <Screen onBack={back} scrollFooter footer={<>
+    <Action label="Valider le code" disabled={busy || code.length !== 8} onPress={verifyCode} />
+    <Action label="Renvoyer le code" variant="text" disabled={busy} onPress={sendCode} />
+    <Action label="Modifier mon adresse e-mail" variant="text" disabled={busy} onPress={editEmail} />
   </>}>
-    <Heading kicker="CONNEXION" title="Te revoilà !" description="Tes nuits t’attendaient." />
-    <GoogleAction />
+    <Heading title="Vérifie ton e-mail" description={`Saisis le code à 8 chiffres envoyé à ${normalizedEmail}. Il expire après 10 minutes.`} />
+    <Field key="code" label="Code de vérification" code value={code}
+      onChange={value => setCode(value.replace(/\D/g, ''))} onSubmit={verifyCode} disabled={busy} />
+    {feedback}
+  </Screen>;
+
+  return <Screen onBack={back} scrollFooter footer={
+    <Action label="M’envoyer un code" disabled={busy || !normalizedEmail} onPress={sendCode} />
+  }>
+    <Heading title={screen === 'signup' ? 'Créer mon compte' : 'Se connecter'}
+      description="Un code par e-mail suffit pour créer ton compte ou te reconnecter." />
+    <GoogleAction disabled={busy} onPress={google} />
     <Copy tone="muted" variant="caption" style={styles.center}>ou</Copy>
-    <Field label="Ton e-mail" email placeholder="cathy@exemple.fr" />
-    <Field label="Ton mot de passe" password />
+    <Field key="email" label="Ton adresse e-mail" value={email} onChange={setEmail} onSubmit={sendCode} disabled={busy} />
+    {feedback}
   </Screen>;
 }
 
 const styles = StyleSheet.create({
   field: { gap: spacing.xs },
-  input: { borderWidth: 1.5, borderRadius: radius.md, minHeight: 52, paddingHorizontal: spacing.md },
-  textInput: { flex: 1, minHeight: 48, paddingVertical: spacing.sm },
-  eye: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  input: {
+    borderWidth: 1.5, borderRadius: radius.md, minHeight: 52,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
+  },
   center: { textAlign: 'center' },
-  centered: { gap: spacing.screen },
 });

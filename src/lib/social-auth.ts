@@ -2,7 +2,7 @@ import { makeRedirectUri } from 'expo-auth-session';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 
-import { authApi, type Session } from './api';
+import { apiBaseUrl, authApi, type Session } from './api';
 
 export async function authenticateGoogle(token?: string): Promise<Session | boolean> {
   if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
@@ -11,9 +11,8 @@ export async function authenticateGoogle(token?: string): Promise<Session | bool
 
   const attempt = await authApi.startGoogle(token);
   const browserHost = new URL(attempt.url).hostname;
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   const loopback = ['localhost', '127.0.0.1', '[::1]'];
-  if (apiUrl && loopback.includes(browserHost) && !loopback.includes(new URL(apiUrl).hostname)) {
+  if (loopback.includes(browserHost) && !loopback.includes(new URL(apiBaseUrl).hostname)) {
     throw new Error('Le callback Google pointe vers localhost. Configure une URL HTTPS accessible depuis le téléphone.');
   }
 

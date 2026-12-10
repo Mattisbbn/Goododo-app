@@ -13,6 +13,12 @@ npm.cmd run web
 
 Ouvrir l’URL affichée par Expo. Choisir **C’est parti**, répondre au questionnaire, puis choisir **Continuer sans compte**. Le profil, les préférences et le journal utilisent le stockage local. Arrêter Metro avec `Ctrl+C`.
 
+### Tester la connexion sur téléphone
+
+Avec le build de développement Goododo installé, lancer `npx.cmd expo start --dev-client` dans PowerShell et ouvrir le projet sur le téléphone. **Moi › Connexion ou création de compte** ouvre le parcours par code e-mail ou Google. Le même écran est accessible depuis l’accueil et la fin du questionnaire.
+
+L’app utilise `https://api.goododo.mattisbabin.fr` par défaut. Pour tester une autre API, définir `EXPO_PUBLIC_API_URL` dans `.env.local` avec une adresse joignable depuis le téléphone, puis recharger l’app.
+
 ## Test acoustique du sommeil
 
 Pour compiler le dev build Android ARM64 et partager l’APK sur le Wi-Fi local, lancer ces commandes depuis la racine du dépôt dans PowerShell.

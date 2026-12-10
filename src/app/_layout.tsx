@@ -11,6 +11,7 @@ import { Action, Copy, Screen, layout } from '@/features/design/components';
 import { ComingSoonProvider } from '@/features/design/coming-soon';
 import { useDesign } from '@/features/design/theme';
 import { OnboardingProvider, useOnboarding } from '@/features/onboarding/onboarding-context';
+import { AuthProvider } from '@/lib/auth';
 
 const fonts = {
   HindBold: require('../../assets/fonts/Hind-Bold.ttf'),
@@ -21,7 +22,9 @@ const fonts = {
 
 export default function RootLayout() {
   return <OnboardingProvider>
-    <ComingSoonProvider><RootStack /></ComingSoonProvider>
+    <AuthProvider>
+      <ComingSoonProvider><RootStack /></ComingSoonProvider>
+    </AuthProvider>
   </OnboardingProvider>;
 }
 

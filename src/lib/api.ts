@@ -1,12 +1,5 @@
-function apiUrl(): string {
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
-
-  if (!apiUrl) {
-    throw new Error('Renseigne EXPO_PUBLIC_API_URL pour connecter l’API.');
-  }
-
-  return apiUrl;
-}
+export const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '')
+  || 'https://api.goododo.mattisbabin.fr';
 
 export class ApiError extends Error {
   constructor(
@@ -26,7 +19,6 @@ async function authRequest<T>(
   path: string,
   { body, token, signal }: { body?: object; token?: string; signal?: AbortSignal } = {},
 ): Promise<T> {
-  const url = apiUrl();
   const controller = new AbortController();
   const abort = () => controller.abort();
   const timeout = setTimeout(abort, 20_000);
@@ -34,7 +26,7 @@ async function authRequest<T>(
   if (signal?.aborted) abort();
 
   try {
-    const response = await fetch(`${url}/api/auth${path}`, {
+    const response = await fetch(`${apiBaseUrl}/api/auth${path}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: {
         Accept: 'application/json',
@@ -50,6 +42,10 @@ async function authRequest<T>(
 
     const data = await response.json().catch(() => null);
     if (!response.ok) {
+      if (response.status === 429) {
+        throw new ApiError(429, 'Trop de tentatives. Patiente un instant puis réessaie.');
+      }
+
       const errors = data?.errors as Record<string, string[]> | undefined;
       const message = errors ? Object.values(errors).flat().join('\n') : data?.message;
       if (response.status >= 500 && response.status !== 503) {
