@@ -5,7 +5,8 @@ const { networkInterfaces, tmpdir } = require('node:os');
 const { dirname, resolve } = require('node:path');
 
 const port = 8765;
-const variant = process.argv.includes('--release') ? 'release' : 'debug';
+const args = process.argv.slice(2).map(arg => arg.replace(/^--/, ''));
+const variant = args.includes('release') ? 'release' : 'debug';
 const apkName = `app-${variant}.apk`;
 
 function localAddress() {
@@ -24,12 +25,15 @@ function qrCode(url) {
   const pixels = toQR(url);
   const size = Math.sqrt(pixels.length);
   const margin = 4;
+  const isDark = (x, y) => x >= 0 && x < size && y >= 0 && y < size && pixels[y * size + x];
   const lines = [];
-  for (let y = -margin; y < size + margin; y++) {
+  for (let y = -margin; y < size + margin; y += 2) {
     let line = '';
     for (let x = -margin; x < size + margin; x++) {
-      const dark = x >= 0 && x < size && y >= 0 && y < size && pixels[y * size + x];
-      line += dark ? '\x1b[40m  ' : '\x1b[107m  ';
+      // The upper half uses the foreground color and the lower half uses the background.
+      const foreground = isDark(x, y) ? 30 : 97;
+      const background = isDark(x, y + 1) ? 40 : 107;
+      line += `\x1b[${foreground};${background}m▀`;
     }
     lines.push(`${line}\x1b[0m`);
   }
@@ -41,7 +45,7 @@ const apk = ['b', 'build']
   .map(path => ({ path, stat: statSync(path, { throwIfNoEntry: false }) }))
   .filter(({ stat }) => stat?.isFile())
   .sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs)[0];
-const publicLink = process.argv.includes('--public');
+const publicLink = args.includes('public');
 const host = publicLink ? '127.0.0.1' : process.env.APK_HOST || localAddress();
 
 function showLink(url) {

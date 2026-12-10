@@ -41,7 +41,9 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
+    "build:android": "node scripts/build-android.cjs",
     "build:dev": "cd android && gradlew.bat :app:assembleDebug -I ../scripts/android-dev.gradle -Pexpo.useLegacyPackaging=true",
+    "serve": "node scripts/serve-apk.cjs",
     "serve:apk": "node scripts/serve-apk.cjs",
     "serve:apk:public": "node scripts/serve-apk.cjs --public",
     "ios": "expo run:ios",
