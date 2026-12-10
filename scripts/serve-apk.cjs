@@ -5,7 +5,8 @@ const { networkInterfaces, tmpdir } = require('node:os');
 const { dirname, resolve } = require('node:path');
 
 const port = 8765;
-const apkName = 'app-debug.apk';
+const variant = process.argv.includes('--release') ? 'release' : 'debug';
+const apkName = `app-${variant}.apk`;
 
 function localAddress() {
   const interfaces = Object.entries(networkInterfaces())
@@ -36,7 +37,7 @@ function qrCode(url) {
 }
 
 const apk = ['b', 'build']
-  .map(folder => resolve('android/app', folder, 'outputs/apk/debug', apkName))
+  .map(folder => resolve('android/app', folder, 'outputs/apk', variant, apkName))
   .map(path => ({ path, stat: statSync(path, { throwIfNoEntry: false }) }))
   .filter(({ stat }) => stat?.isFile())
   .sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs)[0];
@@ -91,7 +92,7 @@ function openTunnel(origin, server) {
 }
 
 if (!apk || !host) {
-  console.error(!apk ? 'APK introuvable. Lancez npm run build:dev.' : 'Adresse IPv4 locale introuvable. Définissez APK_HOST.');
+  console.error(!apk ? `APK introuvable : ${apkName}.` : 'Adresse IPv4 locale introuvable. Définissez APK_HOST.');
   process.exitCode = 1;
 } else {
   const origin = `http://${host}:${port}`;

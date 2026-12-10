@@ -4,7 +4,7 @@ Application Expo pour Android, iOS et le web. La page d’accueil se trouve dans
 
 ## Démarrage
 
-Dans PowerShell, depuis `apps/mobile`, installer les dépendances puis lancer l’aperçu web.
+Dans PowerShell, depuis la racine du dépôt, installer les dépendances puis lancer l’aperçu web.
 
 ```powershell
 npm.cmd ci
@@ -15,7 +15,7 @@ Ouvrir l’URL affichée par Expo. Choisir **C’est parti**, répondre au quest
 
 ## Test acoustique du sommeil
 
-Pour compiler le dev build Android ARM64 et partager l’APK sur le Wi-Fi local, lancer ces commandes depuis `apps/mobile` dans PowerShell.
+Pour compiler le dev build Android ARM64 et partager l’APK sur le Wi-Fi local, lancer ces commandes depuis la racine du dépôt dans PowerShell.
 
 ```powershell
 npm.cmd run build:dev
@@ -29,7 +29,7 @@ Si le partage de connexion empêche le téléphone de joindre le PC, installer `
 Reconstruire le build natif, terminer le questionnaire, puis ouvrir **Écouter ma nuit** depuis l’accueil. Un dev build déjà connecté à Metro peut ensuite ouvrir directement `goododo://sleep-acoustics`. La capture, l’évaluation et l’historique fonctionnent hors ligne avec le bundle chargé.
 
 ```powershell
-cd C:\dev\goododo\apps\mobile
+cd C:\dev\goododo-app
 npx.cmd expo run:android
 adb shell am start -a android.intent.action.VIEW -d "goododo://sleep-acoustics"
 ```
@@ -106,7 +106,7 @@ Le programme natif `modules/sleep-acoustics/tests/analyze-pcm.cpp` lit un fichie
 
 Ouvrir la racine du dépôt dans Codex, puis authentifier le serveur `expo` dans les paramètres MCP avec un compte Expo.
 
-Pour activer les outils locaux, lancer Expo depuis `apps/mobile` avec le même compte, puis reconnecter le serveur `expo` dans Codex.
+Pour activer les outils locaux, lancer Expo depuis la racine du dépôt avec le même compte, puis reconnecter le serveur `expo` dans Codex.
 
 ```powershell
 npx.cmd expo whoami
