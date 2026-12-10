@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { Art, type ArtName } from '@/features/design/art';
 import { Action, Copy, Heading, Panel, Screen, layout } from '@/features/design/components';
+import { ConfirmDialog } from '@/features/design/dialog';
 import { radius, spacing, useDesign } from '@/features/design/theme';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
 
@@ -36,15 +37,16 @@ function AcousticSession({ sessionId }: { sessionId?: string }) {
   const { status, summary, permission, startedAt, error, busy, ready, toggleCapture, play, stopPlayback, exportSummary, remove } =
     useAcousticSession(sessionId);
   const [previousId, setPreviousId] = useState<string | null | undefined>();
+  const [confirmRemoval, setConfirmRemoval] = useState(false);
   const result = summary && (sessionId || (previousId !== undefined && summary.id !== previousId)) ? summary : null;
   const waiting = !ready || status.phase === 'starting' || status.phase === 'stopping';
   const back = () => router.dismissTo(sessionId ? '/sleep-history' : '/');
 
-  function confirmRemoval() {
-    Alert.alert('Supprimer cet enregistrement ?', 'L’audio et ses mesures seront effacés de cet appareil.', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: () => void remove() },
-    ]);
+  async function removeAndGoBack() {
+    if (!await remove()) return;
+    setConfirmRemoval(false);
+    if (router.canGoBack()) router.back();
+    else router.replace(sessionId ? '/sleep-history' : '/');
   }
 
   if (result) {
@@ -57,7 +59,7 @@ function AcousticSession({ sessionId }: { sessionId?: string }) {
       <Action label="Noter ma nuit" disabled={!consent.nights} onPress={() => router.push({
         pathname: '/rate-night', params: { sessionId: result.id },
       })} />
-      <Action label="Supprimer cet enregistrement" variant="text" disabled={busy} onPress={confirmRemoval} />
+      <Action label="Supprimer cet enregistrement" variant="text" disabled={busy} onPress={() => setConfirmRemoval(true)} />
     </>}>
       <Heading kicker={kicker} title="Ta nuit en sons" description={`${recordingDate(result)} · ${recordingHours(result)}`} />
       <View style={[layout.row, styles.stats]}>
@@ -72,6 +74,9 @@ function AcousticSession({ sessionId }: { sessionId?: string }) {
         playback={status.playback} colors={palette(!light)} busy={busy || status.phase !== 'idle'}
         onPlay={(start, end) => void play(start, end)} onStop={() => void stopPlayback()} />}
       <Action label="Exporter les mesures" variant="text" disabled={busy} onPress={() => void exportSummary()} />
+      <ConfirmDialog visible={confirmRemoval} title="Supprimer cet enregistrement ?"
+        description="L’audio et ses mesures seront effacés de cet appareil." label="Supprimer"
+        busy={busy} error={error} onClose={() => setConfirmRemoval(false)} onConfirm={() => void removeAndGoBack()} />
     </Screen>;
   }
 

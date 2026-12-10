@@ -16,7 +16,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/goododo-icon-foreground.png",
-        "backgroundColor": "#07083A"
+        "backgroundColor": "#574DF1"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.mobile"
@@ -35,7 +35,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#07083A",
+          "backgroundColor": "#574DF1",
           "image": "./assets/goododo-icon.png"
         }
       ]

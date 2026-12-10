@@ -6,7 +6,6 @@ import { Pressable } from '@/features/design/pressable';
 import { Art } from '@/features/design/art';
 import { useComingSoon } from '@/features/design/coming-soon';
 import { Action, Chip, Copy, Panel, Screen, layout } from '@/features/design/components';
-import { useDesign } from '@/features/design/theme';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
 import { acousticsAvailable, sessionStore, type SessionSummary } from '@/features/sleep-acoustics/acoustics-native';
 import { recordingDate, timecode } from '@/features/sleep-acoustics/presentation';
@@ -18,14 +17,12 @@ const dashboardDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', hour: 
 
 export function HomeScreen({ journal = false }: { journal?: boolean }) {
   const showComingSoon = useComingSoon();
-  const { light } = useDesign();
   const { consent, notes } = useOnboarding();
   const [lastCapture, setLastCapture] = useState<SessionSummary | null>(null);
   const [now, setNow] = useState(Date.now);
   const hour = new Date(now).getHours();
   const daytime = hour >= 6 && hour < 18;
   const today = notes.find(note => note.id === dailyNoteId(now));
-  const cardTone = light ? 'text' : 'onViolet';
 
   useFocusEffect(useCallback(() => {
     const refreshClock = () => setNow(Date.now());
@@ -49,16 +46,16 @@ export function HomeScreen({ journal = false }: { journal?: boolean }) {
         <Copy variant="eyebrow" tone="subtle">{dashboardDate.format(now).toLocaleUpperCase('fr-FR')}</Copy>
         <Copy variant="title" accessibilityRole="header">{daytime ? 'Bonjour' : 'Bonsoir'}</Copy>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Moi" onPress={() => router.navigate('/profile')}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Mon profil" onPress={() => router.navigate('/profile')}>
         <Art name="avatar" />
       </Pressable>
     </View>
     {journal ? <>
       <Chip label={today ? 'Nuit notée' : 'Ton journal de sommeil'} />
       <Panel highlighted>
-        <Copy variant="eyebrow" tone={cardTone}>TA NUIT</Copy>
-        <Copy variant="heading" tone={cardTone}>Ta nuit, en 10 secondes ?</Copy>
-        <Copy tone={cardTone}>Un visage, ton énergie, et c’est noté. Même si tu as dormi en deux fois.</Copy>
+        <Copy variant="eyebrow" tone="onViolet">TA NUIT</Copy>
+        <Copy variant="heading" tone="onViolet">Ta nuit, en 10 secondes ?</Copy>
+        <Copy tone="onViolet">Un visage, ton énergie, et c’est noté. Même si tu as dormi en deux fois.</Copy>
         <Action label={today ? 'Modifier ma note' : 'Noter ma nuit'} disabled={!consent.nights}
           onPress={() => router.push('/rate-night')} />
       </Panel>

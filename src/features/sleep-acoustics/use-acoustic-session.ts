@@ -111,8 +111,10 @@ export function useAcousticSession(sessionId?: string) {
     setError(null);
     try {
       await operation();
+      return true;
     } catch (failure) {
       setError(errorMessage(failure));
+      return false;
     } finally {
       activeOperation.current = false;
       setBusy(false);

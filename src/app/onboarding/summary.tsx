@@ -17,10 +17,10 @@ export default function SleeperProfile() {
     <Copy variant="eyebrow" tone="accent">TON PROFIL DE DORMEUR</Copy>
     <View style={styles.reveal}>
       <Art name="profile" />
-      <View style={[styles.profileCard, { backgroundColor: colors.pink, borderColor: colors.onLime }]}>
-        <Copy variant="eyebrow" tone="onLime">TU ES…</Copy>
-        <Copy variant="card" tone="onLime" accessibilityRole="header">{title}</Copy>
-        <Copy tone="onLime">{description}</Copy>
+      <View style={[styles.profileCard, { backgroundColor: colors.violet, borderColor: colors.violet }]}>
+        <Copy variant="eyebrow" tone="onViolet">TU ES…</Copy>
+        <Copy variant="card" tone="onViolet" accessibilityRole="header">{title}</Copy>
+        <Copy tone="onViolet">{description}</Copy>
       </View>
     </View>
     <Copy variant="card">Ce que tu peux faire dans Goododo</Copy>
